@@ -1,0 +1,161 @@
+-- Serviços do Roblox
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- Tabela para guardar até 6 posições diferentes
+local savedPositions = {
+	[1] = nil,
+	[2] = nil,
+	[3] = nil,
+	[4] = nil,
+	[5] = nil,
+	[6] = nil,
+}
+
+-- ==========================================
+-- 1. CRIANDO A INTERFACE (GUI) VIA SCRIPT
+-- ==========================================
+
+-- ScreenGui Principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MenuMultiTeleporteGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Ícone / Botão para Abrir o Menu
+local iconButton = Instance.new("TextButton")
+iconButton.Name = "IconeMenu"
+iconButton.Size = UDim2.new(0, 50, 0, 50)
+iconButton.Position = UDim2.new(0, 20, 0.5, -25)
+iconButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+iconButton.Text = "📍"
+iconButton.TextSize = 25
+iconButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+iconButton.Parent = screenGui
+
+local iconCorner = Instance.new("UICorner")
+iconCorner.CornerRadius = UDim.new(0, 10)
+iconCorner.Parent = iconButton
+
+-- Janela do Menu Principal (Aumentada para caber os 6 slots)
+local menuFrame = Instance.new("Frame")
+menuFrame.Name = "MenuPrincipal"
+menuFrame.Size = UDim2.new(0, 280, 0, 320)
+menuFrame.Position = UDim2.new(0, 80, 0.5, -160)
+menuFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+menuFrame.Visible = false
+menuFrame.Parent = screenGui
+
+local menuCorner = Instance.new("UICorner")
+menuCorner.CornerRadius = UDim.new(0, 12)
+menuCorner.Parent = menuFrame
+
+-- Título do Menu
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 0, 40)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Multi-Teleporte (Slots 1-6)"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 16
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.Parent = menuFrame
+
+-- ==========================================
+-- 2. GERANDO OS 6 SLOTS DINAMICAMENTE
+-- ==========================================
+
+local startY = 45  -- Posição inicial vertical para as linhas
+local rowHeight = 42 -- Altura de cada linha de slot
+
+for i = 1, 6 do
+	-- Container da linha do Slot
+	local rowFrame = Instance.new("Frame")
+	rowFrame.Name = "SlotRow_" .. i
+	rowFrame.Size = UDim2.new(1, -20, 0, 35)
+	rowFrame.Position = UDim2.new(0, 10, 0, startY + ((i - 1) * rowHeight))
+	rowFrame.BackgroundTransparency = 1
+	rowFrame.Parent = menuFrame
+
+	-- Texto indicador do número do Slot
+	local slotLabel = Instance.new("TextLabel")
+	slotLabel.Size = UDim2.new(0, 60, 1, 0)
+	slotLabel.Position = UDim2.new(0, 0, 0, 0)
+	slotLabel.BackgroundTransparency = 1
+	slotLabel.Text = "Slot " .. i .. ":"
+	slotLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+	slotLabel.TextSize = 16
+	slotLabel.Font = Enum.Font.SourceSansBold
+	slotLabel.TextXAlignment = Enum.TextXAlignment.Left
+	slotLabel.Parent = rowFrame
+
+	-- Botão "Salvar" (💾)
+	local saveBtn = Instance.new("TextButton")
+	saveBtn.Name = "Save_" .. i
+	saveBtn.Size = UDim2.new(0, 90, 1, 0)
+	saveBtn.Position = UDim2.new(0, 65, 0, 0)
+	saveBtn.BackgroundColor3 = Color3.fromRGB(46, 204, 113) -- Verde
+	saveBtn.Text = "💾 Salvar"
+	saveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	saveBtn.TextSize = 14
+	saveBtn.Font = Enum.Font.SourceSans
+	saveBtn.Parent = rowFrame
+
+	local saveBtnCorner = Instance.new("UICorner")
+	saveBtnCorner.CornerRadius = UDim.new(0, 6)
+	saveBtnCorner.Parent = saveBtn
+
+	-- Botão "Teleportar" (⚡)
+	local tpBtn = Instance.new("TextButton")
+	tpBtn.Name = "TP_" .. i
+	tpBtn.Size = UDim2.new(0, 95, 1, 0)
+	tpBtn.Position = UDim2.new(0, 165, 0, 0)
+	tpBtn.BackgroundColor3 = Color3.fromRGB(52, 152, 219) -- Azul
+	tpBtn.Text = "⚡ Teleportar"
+	tpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	tpBtn.TextSize = 14
+	tpBtn.Font = Enum.Font.SourceSans
+	tpBtn.Parent = rowFrame
+
+	local tpBtnCorner = Instance.new("UICorner")
+	tpBtnCorner.CornerRadius = UDim.new(0, 6)
+	tpBtnCorner.Parent = tpBtn
+
+	-- Funcionalidade do Botão Salvar individual
+	saveBtn.MouseButton1Click:Connect(function()
+		character = player.Character
+		if character and character:FindFirstChild("HumanoidRootPart") then
+			savedPositions[i] = character.HumanoidRootPart.CFrame
+			saveBtn.Text = "✓ Salvo!"
+			task.wait(0.8)
+			saveBtn.Text = "💾 Salvar"
+		end
+	end)
+
+	-- Funcionalidade do Botão Teleportar individual
+	tpBtn.MouseButton1Click:Connect(function()
+		character = player.Character
+		if savedPositions[i] then
+			if character and character:FindFirstChild("HumanoidRootPart") then
+				character.HumanoidRootPart.CFrame = savedPositions[i]
+			end
+		else
+			tpBtn.Text = "Vazio!"
+			task.wait(0.8)
+			tpBtn.Text = "⚡ Teleportar"
+		end
+	end)
+end
+
+-- ==========================================
+-- 3. CONTROLE DE VISIBILIDADE DO MENU
+-- ==========================================
+
+player.CharacterAdded:Connect(function(newCharacter)
+	character = newCharacter
+end)
+
+iconButton.MouseButton1Click:Connect(function()
+	menuFrame.Visible = not menuFrame.Visible
+end)
